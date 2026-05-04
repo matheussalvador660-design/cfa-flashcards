@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CFA L1 2026 — Quant Methods Pre-Reqs Flashcards</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --bg-2: #1e293b;
+    --card: #ffffff;
+    --card-back: #fef3c7;
+    --primary: #6366f1;
+    --primary-dark: #4f46e5;
+    --accent: #f59e0b;
+    --text: #1e293b;
+    --text-light: #64748b;
+    --border: #e2e8f0;
+    --success: #10b981;
+    --error: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #f1f5f9;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 24px; }
+  header h1 {
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    background: linear-gradient(135deg, #818cf8, #f59e0b);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 6px;
+  }
+  header p { color: #94a3b8; font-size: 0.95rem; }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .stat {
+    background: rgba(30, 41, 59, 0.8);
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+    backdrop-filter: blur(8px);
+  }
+  .stat-value { font-size: 1.4rem; font-weight: 700; color: #f59e0b; }
+  .stat-label { font-size: 0.75rem; color: #94a3b8; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+    justify-content: center;
+  }
+  .filter-btn {
+    background: rgba(30, 41, 59, 0.8);
+    border: 1px solid #334155;
+    color: #cbd5e1;
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+    font-weight: 500;
+  }
+  .filter-btn:hover { border-color: var(--primary); color: white; }
+  .filter-btn.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+  }
+
+  .card-area {
+    perspective: 1500px;
+    margin-bottom: 24px;
+  }
+  .flashcard {
+    position: relative;
+    width: 100%;
+    min-height: 380px;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.4, 0.0, 0.2, 1);
+  }
+  .flashcard.flipped { transform: rotateY(180deg); }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 16px;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .face-front {
+    background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
+    color: var(--text);
+  }
+  .face-back {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    color: var(--text);
+    transform: rotateY(180deg);
+  }
+  .face-label {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-light);
+  }
+  .topic-tag {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: var(--primary);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+  .card-content {
+    font-size: clamp(1rem, 1.4vw, 1.15rem);
+    line-height: 1.65;
+    margin-top: 30px;
+  }
+  .card-content .q {
+    font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .card-content ul { padding-left: 22px; margin: 8px 0; }
+  .card-content li { margin: 5px 0; }
+  .card-content .formula {
+    background: rgba(99, 102, 241, 0.08);
+    border-left: 4px solid var(--primary);
+    padding: 10px 14px;
+    margin: 10px 0;
+    border-radius: 6px;
+    font-family: "Cambria Math", Georgia, serif;
+    font-style: italic;
+  }
+  .card-content .example {
+    background: rgba(245, 158, 11, 0.12);
+    border-left: 4px solid var(--accent);
+    padding: 10px 14px;
+    margin: 10px 0;
+    border-radius: 6px;
+    font-size: 0.95em;
+  }
+  .card-content .key {
+    font-weight: 700;
+    color: var(--primary-dark);
+  }
+  .flip-hint {
+    position: absolute;
+    bottom: 16px;
+    right: 20px;
+    font-size: 0.75rem;
+    color: var(--text-light);
+    opacity: 0.7;
+  }
+
+  .controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { background: var(--primary-dark); transform: translateY(-1px); }
+  .btn-secondary {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid #334155;
+    color: #cbd5e1;
+  }
+  .btn-secondary:hover { background: rgba(255,255,255,0.15); }
+  .btn-success { background: var(--success); }
+  .btn-success:hover { background: #059669; }
+  .btn-error { background: var(--error); }
+  .btn-error:hover { background: #dc2626; }
+
+  .progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 12px;
+    color: #cbd5e1;
+    font-size: 0.9rem;
+  }
+  .progress-bar {
+    width: 200px;
+    height: 6px;
+    background: #334155;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    transition: width 0.3s;
+  }
+
+  .review-bar {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .keyboard-hint {
+    text-align: center;
+    color: #64748b;
+    font-size: 0.8rem;
+    margin-top: 14px;
+  }
+  .kbd {
+    background: #1e293b;
+    border: 1px solid #475569;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: monospace;
+    font-size: 0.75rem;
+  }
+
+  @media (max-width: 600px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .flashcard { min-height: 440px; }
+    .face { padding: 22px; }
+    .progress-bar { width: 120px; }
+    .btn { padding: 9px 16px; font-size: 0.85rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>CFA L1 2026 — Quant Methods Pre-Reqs</h1>
+    <p>Interactive flashcards · Click card to flip · Use arrow keys to navigate</p>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-value" id="totalCards">0</div><div class="stat-label">Total Cards</div></div>
+    <div class="stat"><div class="stat-value" id="currentCard">0</div><div class="stat-label">Current</div></div>
+    <div class="stat"><div class="stat-value" id="knownCount">0</div><div class="stat-label">Known</div></div>
+    <div class="stat"><div class="stat-value" id="reviewCount">0</div><div class="stat-label">Review</div></div>
+  </div>
+
+  <div class="filters" id="filters"></div>
+
+  <div class="card-area">
+    <div class="flashcard" id="flashcard" onclick="flipCard()">
+      <div class="face face-front">
+        <div class="face-label">Question</div>
+        <div class="topic-tag" id="topicTag">Topic</div>
+        <div class="card-content" id="frontContent"></div>
+        <div class="flip-hint">Click or press Space to flip</div>
+      </div>
+      <div class="face face-back">
+        <div class="face-label">Answer</div>
+        <div class="topic-tag" id="topicTagBack">Topic</div>
+        <div class="card-content" id="backContent"></div>
+        <div class="flip-hint">Click to flip back</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-secondary" onclick="prevCard()">← Previous</button>
+    <div class="progress">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <span id="progressText">0 / 0</span>
+    </div>
+    <button class="btn" onclick="nextCard()">Next →</button>
+  </div>
+
+  <div class="review-bar">
+    <button class="btn btn-error" onclick="markReview()">✗ Need Review</button>
+    <button class="btn btn-secondary" onclick="shuffleCards()">⇄ Shuffle</button>
+    <button class="btn btn-secondary" onclick="resetProgress()">↻ Reset</button>
+    <button class="btn btn-success" onclick="markKnown()">✓ Got it</button>
+  </div>
+
+  <div class="keyboard-hint">
+    <span class="kbd">←</span> previous · <span class="kbd">→</span> next · <span class="kbd">Space</span> flip ·
+    <span class="kbd">K</span> known · <span class="kbd">R</span> review · <span class="kbd">S</span> shuffle
+  </div>
+</div>
+
+<script>
+const cards = [
+  // ============== INTEREST RATES, PV, FV (TVM) ==============
+  {topic:"TVM", q:"What are the 3 ways an interest rate can be interpreted?", a:"<ul><li><b>Required rate of return</b> — rate required by an investor or lender</li><li><b>Discount rate</b> — rate used to bring a future value back to today</li><li><b>Opportunity cost</b> — value forgone by choosing a particular action</li></ul>Typically: required rate of return = discount rate = opportunity cost."},
+  {topic:"TVM", q:"What are the 3 'rules of money' that explain why interest rates exist?", a:"<ol><li>Money sooner is worth more than money later</li><li>Larger cash flows are worth more than smaller cash flows</li><li>Less risky cash flows are worth more than risky cash flows</li></ol>"},
+  {topic:"TVM", q:"What are the components of a nominal interest rate?", a:"Nominal rate = real risk-free rate + inflation premium + default risk premium + liquidity premium + maturity premium.<div class='formula'>(1 + nominal) = (1 + r<sub>f</sub>)(1 + π<sup>e</sup>) + risk premiums</div>"},
+  {topic:"TVM", q:"Define each of the four risk premiums added on top of the real risk-free rate.", a:"<ul><li><b>Inflation premium</b> — compensates for expected inflation (π<sup>e</sup>)</li><li><b>Default risk premium</b> — compensates for credit risk</li><li><b>Liquidity premium</b> — risk of loss vs. fair value when converting to cash quickly</li><li><b>Maturity premium</b> — compensates for greater interest-rate (price) risk on longer maturities</li></ul>"},
+  {topic:"TVM", q:"Formula: Future Value of a single cash flow.", a:"<div class='formula'>FV = PV × (1 + r)<sup>N</sup></div>r and N must be in the same periodicity (e.g., semi-annual rate with semi-annual periods).<div class='example'>$5M at 7% for 5 years → 5M(1.07)<sup>5</sup> = $7,012,758.65</div>"},
+  {topic:"TVM", q:"Formula: Present Value of a single cash flow.", a:"<div class='formula'>PV = FV / (1 + r)<sup>N</sup> &nbsp; or &nbsp; PV = FV(1 + r)<sup>−N</sup></div><div class='example'>$100,000 in 6 yrs at 8% → PV = 100,000 / (1.08)<sup>6</sup> = $63,016.96</div>"},
+  {topic:"TVM", q:"Formula: FV with compounding more frequent than annual.", a:"<div class='formula'>FV = PV × (1 + r<sub>s</sub>/m)<sup>m×N</sup></div>r<sub>s</sub> = stated annual rate, m = compounding periods/yr, N = years.<div class='example'>10,000 for 2 yrs @ 8% quarterly → 10,000(1.02)<sup>8</sup> = 11,716.59</div>"},
+  {topic:"TVM", q:"Formula: FV with continuous compounding.", a:"<div class='formula'>FV = PV × e<sup>r<sub>s</sub> × N</sup></div><div class='example'>10,000 @ 8% continuous for 2 yrs → 10,000·e<sup>0.16</sup> = 11,735.11</div>"},
+  {topic:"TVM", q:"Formula: Effective Annual Rate (EAR) given periodic compounding.", a:"<div class='formula'>EAR = (1 + r<sub>s</sub>/m)<sup>m</sup> − 1</div>For continuous compounding: <div class='formula'>EAR = e<sup>r<sub>s</sub></sup> − 1</div><div class='example'>8% compounded monthly → (1 + .08/12)<sup>12</sup> − 1 = 8.30%</div>"},
+  {topic:"TVM", q:"As compounding becomes more frequent, what happens to EAR?", a:"EAR increases as compounding frequency increases, approaching the continuous-compounding EAR as a limit.<div class='example'>8% rate: annual=8%, semi=8.16%, quarterly=8.243%, monthly=8.30%, daily=8.328%, continuous=8.329%</div>"},
+  {topic:"TVM", q:"Difference between an ordinary annuity and an annuity due.", a:"<ul><li><b>Ordinary annuity</b> — first cash flow at <b>t = 1</b> (end of period)</li><li><b>Annuity due</b> — first cash flow at <b>t = 0</b> (beginning of period)</li></ul>FV of an annuity due = FV of ordinary annuity × (1 + r). Same for PV."},
+  {topic:"TVM", q:"Formula: Future Value of an ordinary annuity.", a:"<div class='formula'>FV = A × [(1 + r)<sup>N</sup> − 1] / r</div>A = periodic payment.<div class='example'>€20,000/yr for 30 yrs at 9% → 20,000 × [(1.09)<sup>30</sup>−1]/0.09 = 2,726,150.77</div>"},
+  {topic:"TVM", q:"Formula: Present Value of an ordinary annuity.", a:"<div class='formula'>PV = A × [1 − 1/(1 + r)<sup>N</sup>] / r</div><div class='example'>$1,000/yr for 5 yrs at 12% → 1000 × [1 − 1/(1.12)<sup>5</sup>]/0.12 = 3,604.78</div>"},
+  {topic:"TVM", q:"Formula: Present Value of a perpetuity.", a:"<div class='formula'>PV = A / r</div>Requires level, sequential, infinite cash flows starting at t = 1.<div class='example'>£100/yr forever at r = 5% → PV = 100/0.05 = £2,000</div>"},
+  {topic:"TVM", q:"How do you find the PV of a perpetuity that begins at t = 5?", a:"Step 1: Discount A by r to get the PV one period before the first cash flow (PV at t = 4).<br>Step 2: Discount that value back to t = 0 by (1 + r)<sup>4</sup>.<div class='example'>£100 starting t=5 at 5%: PV<sub>4</sub>=100/.05=2000; PV<sub>0</sub>=2000/(1.05)<sup>4</sup>=1645.40</div>"},
+  {topic:"TVM", q:"Formula to solve for the growth rate g over N periods.", a:"<div class='formula'>g = (FV / PV)<sup>1/N</sup> − 1</div>Also called the compound annual growth rate (CAGR).<div class='example'>Sales 10,503 → 14,146.40 over 4 yrs → (14146.4/10503)<sup>1/4</sup>−1 = 7.73%</div>"},
+  {topic:"TVM", q:"Formula to solve for N (number of periods) given PV, FV, r.", a:"<div class='formula'>N = ln(FV/PV) / ln(1 + r)</div><div class='example'>How long to double €10M at 7%? N = ln(2)/ln(1.07) ≈ 10.24 yrs</div>"},
+  {topic:"TVM", q:"What does 'BGN mode' on a financial calculator do?", a:"Switches the calculator into <b>annuity due</b> mode — payments occur at the beginning of each period (t = 0). Default mode is END (ordinary annuity).<br>To toggle: 2nd PMT, 2nd ENTER, CE/C."},
+  {topic:"TVM", q:"How do you calculate PV of a series of unequal cash flows?", a:"Discount each cash flow individually back to t = 0 and sum them.<div class='formula'>PV = Σ CF<sub>t</sub> / (1 + r)<sup>t</sup></div><div class='example'>{1k,2k,4k,5k,6k} at 5%: 1000/1.05 + 2000/1.05² + ... = 15,036.46</div>"},
+
+  // ============== ORGANIZING / VISUALIZING / DESCRIBING DATA ==============
+  {topic:"Data", q:"What are the 4 main data types?", a:"<ul><li><b>Numerical (quantitative)</b>: Discrete (integer) or Continuous (ratio)</li><li><b>Categorical (qualitative)</b>: Nominal (no order) or Ordinal (logical order/rank)</li></ul>Categorical = mutually exclusive labels or groups."},
+  {topic:"Data", q:"Difference between nominal and ordinal categorical data.", a:"<ul><li><b>Nominal</b> — no logical order (e.g., sectors of the economy)</li><li><b>Ordinal</b> — has a logical order/rank, but distance between groups is not meaningful (e.g., bond ratings AAA, AA, A)</li></ul>"},
+  {topic:"Data", q:"Compare cross-sectional, time-series, and panel data.", a:"<ul><li><b>Cross-sectional</b> — multiple observations of one variable at one point in time (e.g., 60 companies' stock prices today)</li><li><b>Time-series</b> — multiple observations of one variable over time for one observational unit (e.g., GM's price over 60 months)</li><li><b>Panel</b> — both: cross-sectional + time-series (multiple companies across multiple periods)</li></ul>"},
+  {topic:"Data", q:"Compare structured vs. unstructured data.", a:"<ul><li><b>Structured</b> — highly organized, pre-defined format (e.g., stock prices, EPS)</li><li><b>Unstructured</b> — no organized form (news, social media, filings, audio/video). Also called <b>alternative data</b>. Must be transformed to structured form to be useful.</li></ul>"},
+  {topic:"Data", q:"What is a frequency distribution? How do you build intervals (bins)?", a:"A one-way table showing the count of observations per value/group.<br><b>Steps:</b> sort ascending → find range = max − min → choose k intervals → width = range/k (always round up).<br>Each obs falls into only one bin. Too few bins → over-aggregation; too many → noise.<div class='example'>Range=16, k=4 → width=4 → bins [-4.57,-0.57), [-0.57,3.43), [3.43,7.43), [7.43,11.43]</div>"},
+  {topic:"Data", q:"Compare absolute, relative, and cumulative frequency.", a:"<ul><li><b>Absolute frequency</b> — actual count per bin, sums to N</li><li><b>Relative frequency</b> — percentage = abs freq / N, sums to 100%</li><li><b>Cumulative frequency</b> — sequence of partial sums (running total) up to each bin</li></ul>"},
+  {topic:"Data", q:"What is a contingency table and what is it used for?", a:"A contingency table summarizes data for 2+ categorical variables in an R × C grid (rows × columns).<br><b>Uses:</b><ul><li>Confusion matrices (classification)</li><li>Chi-square test of independence between 2 categorical variables</li></ul><div class='formula'>χ² = Σ (O − E)² / E, with df = (R−1)(C−1)</div>"},
+  {topic:"Data", q:"Match each visualization to its purpose: histogram, bar chart, tree-map, word cloud, line chart, scatter plot, heat map.", a:"<ul><li><b>Histogram</b> — distribution of numerical data</li><li><b>Bar chart</b> — frequency of categorical data</li><li><b>Tree-map</b> — nested rectangles for hierarchical group sizes</li><li><b>Word cloud</b> — frequency in unstructured text (size ∝ frequency)</li><li><b>Line chart</b> — ordered/time-series data, trends</li><li><b>Scatter plot</b> — joint variation between 2 numerical variables</li><li><b>Heat map</b> — color-coded contingency table or correlation matrix</li></ul>"},
+  {topic:"Data", q:"Name 4 common data-visualization pitfalls.", a:"<ol><li>Selecting an improper chart type → hinders interpretation</li><li>Selecting data that favors a desired conclusion (cherry-picking)</li><li>Truncating the y-axis range → exaggerates differences</li><li>Extending the range → masks differences</li></ol>"},
+  {topic:"Data", q:"Formula: arithmetic mean of a sample.", a:"<div class='formula'>X̄ = Σ X<sub>i</sub> / n</div>Property: deviations sum to zero → Σ(X<sub>i</sub> − X̄) = 0.<br><b>Disadvantage:</b> sensitive to outliers."},
+  {topic:"Data", q:"What are a trimmed mean and a winsorized mean?", a:"Both reduce the impact of outliers:<ul><li><b>Trimmed mean</b> — exclude a small percentage of the highest and lowest values (e.g., 5% trimmed = drop top 2.5% + bottom 2.5%)</li><li><b>Winsorized mean</b> — replace extreme values with the value at the cutoff (e.g., 95% winsorized: top 2.5% replaced with the 97.5th percentile value, bottom 2.5% replaced with 2.5th percentile)</li></ul>"},
+  {topic:"Data", q:"How do you compute the median?", a:"Middlemost value when data are sorted.<ul><li>Odd n: median = (n + 1)/2 th observation</li><li>Even n: median = average of (n/2)th and (n/2 + 1)th observations</li></ul>Not affected by outliers — useful for non-symmetrical distributions."},
+  {topic:"Data", q:"What is the mode? When is it useful?", a:"Most frequently occurring value.<ul><li>Unimodal: 1 mode</li><li>Bi-modal: 2 modes</li><li>No mode: uniform distribution</li></ul>Only measure of central tendency that works for <b>nominal</b> data. For symmetrical distributions: mode = median = mean."},
+  {topic:"Data", q:"Formula: weighted mean.", a:"<div class='formula'>X̄<sub>w</sub> = Σ w<sub>i</sub> x<sub>i</sub> &nbsp; with &nbsp; Σ w<sub>i</sub> = 1</div>Used for portfolio returns: R<sub>P</sub> = w<sub>A</sub>R<sub>A</sub> + w<sub>B</sub>R<sub>B</sub> + ...<br>w<sub>i</sub> > 0 → long position; w<sub>i</sub> < 0 → short position.<br>Weights can also be probabilities (expected return)."},
+  {topic:"Data", q:"Formula: geometric mean.", a:"<div class='formula'>X̄<sub>G</sub> = (X<sub>1</sub> × X<sub>2</sub> × … × X<sub>n</sub>)<sup>1/n</sup>, &nbsp; X<sub>i</sub> ≥ 0</div>For returns: <div class='formula'>R<sub>G</sub> = [Π(1 + R<sub>t</sub>)]<sup>1/T</sup> − 1</div>Used for compound growth rates over multiple periods."},
+  {topic:"Data", q:"What is the relationship between arithmetic and geometric means?", a:"<div class='formula'>X̄<sub>G</sub> ≤ X̄<sub>A</sub></div>The gap widens as variability increases. Approximation:<div class='formula'>X̄<sub>G</sub> ≈ X̄<sub>A</sub> − σ²/2</div>Use X̄<sub>G</sub> for multi-period growth; X̄<sub>A</sub> for single-period expected return."},
+  {topic:"Data", q:"Formula: harmonic mean and when is it appropriate?", a:"<div class='formula'>X̄<sub>H</sub> = n / Σ(1/X<sub>i</sub>)</div>Gives less weight to outliers. Used for averaging ratios when ratios are repeatedly applied to a fixed quantity (e.g., dollar-cost averaging on share price).<div class='example'>Invest €1000 at €10/sh and €1000 at €15/sh → avg cost = 2000/166.67 = €12/sh = harmonic mean</div>"},
+  {topic:"Data", q:"Rank-order the four common means.", a:"<div class='formula'>X̄<sub>A</sub> ≥ X̄<sub>G</sub> ≥ X̄<sub>H</sub></div>Also: X̄<sub>A</sub> × X̄<sub>H</sub> = (X̄<sub>G</sub>)²<br>Use X̄<sub>A</sub> when including all values (incl. outliers); X̄<sub>G</sub> when compounding; X̄<sub>H</sub> to reduce outlier influence."},
+  {topic:"Data", q:"How do you locate the y-th percentile in a data set of size n?", a:"<div class='formula'>L<sub>y</sub> = (n + 1) × (y / 100)</div>Data sorted ascending. As n increases, L<sub>y</sub> becomes more accurate.<ul><li>If L<sub>y</sub> is an integer → that observation</li><li>If L<sub>y</sub> is a decimal → interpolate: X<sub>k</sub> + (X<sub>k+1</sub> − X<sub>k</sub>) × decimal</li></ul>"},
+  {topic:"Data", q:"What does a box-and-whisker plot show?", a:"Visualizes the five-number summary plus outliers using IQR (Q3 − Q1):<ul><li>Box = Q1 to Q3 with median line</li><li><b>Upper fence</b> = Q3 + 1.5 × IQR</li><li><b>Lower fence</b> = Q1 − 1.5 × IQR</li><li>Whiskers extend to last observation within fences</li><li>Points beyond fences = potential outliers</li></ul>"},
+  {topic:"Data", q:"Formula: Mean Absolute Deviation (MAD).", a:"<div class='formula'>MAD = Σ |X<sub>i</sub> − X̄| / n</div>Uses all observations, but absolute values make it less mathematically tractable than variance/SD."},
+  {topic:"Data", q:"Formula: sample variance and sample standard deviation.", a:"<div class='formula'>S² = Σ(X<sub>i</sub> − X̄)² / (n − 1) &nbsp; &nbsp; S = √S²</div>n − 1 = degrees of freedom (because if X̄ is known, only n−1 obs are independent). Variance is in squared units; SD is in same units as the mean."},
+  {topic:"Data", q:"Why do we divide by (n − 1) for sample variance instead of n?", a:"To get an <b>unbiased estimator</b> of population variance. Once X̄ is computed from the sample, only n − 1 of the X<sub>i</sub> values are 'free' — the last one is determined. So we have n − 1 degrees of freedom."},
+  {topic:"Data", q:"Formula: target downside deviation (target semideviation).", a:"<div class='formula'>S<sub>target</sub> = √[ Σ(X<sub>i</sub> − B)² / (n − 1) ] for X<sub>i</sub> < B</div>Only includes observations below target B. Denominator uses full n − 1 (not just count below B). As B increases, S<sub>target</sub> increases.<br>Used to measure downside risk only."},
+  {topic:"Data", q:"Formula and use of the Coefficient of Variation (CV).", a:"<div class='formula'>CV = S / X̄, &nbsp; X̄ > 0</div>A measure of <b>relative dispersion</b> — risk per unit of return for return data.<br>Allows direct comparisons across data sets with different scales. Lower CV = less dispersion (less risk per unit)."},
+
+  // ============== PROBABILITY CONCEPTS ==============
+  {topic:"Probability", q:"Define: random variable, outcome, event.", a:"<ul><li><b>Random variable</b> — quantity whose future outcomes are uncertain (e.g., next year's return)</li><li><b>Outcome</b> — a possible value of the random variable (e.g., 4.3%)</li><li><b>Event</b> — a specified set of outcomes (e.g., A = {r &lt; 10%})</li></ul>"},
+  {topic:"Probability", q:"Two defining properties of a probability.", a:"<ol><li>0 ≤ P(E<sub>i</sub>) ≤ 1 for any event</li><li>For mutually exclusive and exhaustive events: Σ P(E<sub>i</sub>) = 1</li></ol>If P(E) = 0 → impossible; P(E) = 1 → certain (not really random)."},
+  {topic:"Probability", q:"What does it mean for events to be mutually exclusive vs. exhaustive?", a:"<ul><li><b>Mutually exclusive</b> — if one occurs, the others cannot (no overlap)</li><li><b>Exhaustive</b> — together they cover every possible outcome</li></ul>Both are required for total probabilities to sum to 1."},
+  {topic:"Probability", q:"Compare empirical, subjective, and a priori probabilities.", a:"<ul><li><b>Empirical</b> — based on historical observation (relative frequency). Assumes past represents future; period must include the event.</li><li><b>Subjective</b> — adjusts an empirical probability using intuition/experience; used when data are scarce</li><li><b>A priori</b> — derived from deductive reasoning (e.g., P(rolling a 1) = 1/6)</li></ul>"},
+  {topic:"Probability", q:"Convert odds for/against to probability.", a:"<div class='formula'>Odds for a to b → P(E) = a / (a + b)</div><div class='formula'>Odds against b to a → P(E) = a / (a + b) (still); 1 − P(E) = b / (a + b)</div><div class='example'>Odds 1 to 4 → P = 1/(1+4) = 0.20; Odds against 4 to 1 → P = 1/5 = 0.20</div>"},
+  {topic:"Probability", q:"Convert probability to odds.", a:"<div class='formula'>Odds for: P(E) / [1 − P(E)] = a to b</div><div class='formula'>Odds against: [1 − P(E)] / P(E) = b to a</div><div class='example'>P = 1/8 → odds for = (1/8)/(7/8) = 1 to 7</div>"},
+  {topic:"Probability", q:"Define unconditional, conditional, and joint probabilities.", a:"<ul><li><b>Unconditional</b>: P(A) — probability of A by itself</li><li><b>Conditional</b>: P(A | B) — probability of A given that B occurred</li><li><b>Joint</b>: P(AB) = P(A ∩ B) — probability of A and B both occurring</li></ul>"},
+  {topic:"Probability", q:"Formula: conditional probability and the multiplication rule.", a:"<div class='formula'>P(A | B) = P(AB) / P(B)</div><div class='formula'>Multiplication rule: P(AB) = P(A | B) × P(B)</div>"},
+  {topic:"Probability", q:"Formula: addition rule for two events.", a:"<div class='formula'>P(A or B) = P(A) + P(B) − P(AB)</div>Subtract P(AB) to avoid double-counting the overlap. If A and B are mutually exclusive, P(AB) = 0 and the rule simplifies to P(A) + P(B)."},
+  {topic:"Probability", q:"How do you tell if two events are independent?", a:"Two events are independent <b>iff</b> any of these hold:<div class='formula'>P(A | B) = P(A)<br>P(B | A) = P(B)<br>P(AB) = P(A) × P(B)</div>Knowing one tells you nothing about the other.<div class='example'>Coin tosses: P(H | H) = P(H) = 50%</div>"},
+  {topic:"Probability", q:"Difference between dependent and independent events with example.", a:"<ul><li><b>Independent</b> — knowing one tells nothing about the other (P(A|B) = P(A))</li><li><b>Dependent</b> — P(A) is related to P(B)</li></ul><div class='example'>Stock ABC rising and S&P 500 rising are typically dependent (ABC depends on the market).</div>"},
+  {topic:"Probability", q:"Formula: total probability rule (with one conditioning event S).", a:"<div class='formula'>P(A) = P(A | S) × P(S) + P(A | S<sup>c</sup>) × P(S<sup>c</sup>)</div>Used when the conditioning events (S, S<sup>c</sup>) are mutually exclusive and exhaustive. Generalizes to:<div class='formula'>P(A) = Σ P(A | S<sub>i</sub>) × P(S<sub>i</sub>)</div>"},
+  {topic:"Probability", q:"Counting Rule 1: Multiplication.", a:"If a process has k steps with n<sub>1</sub>, n<sub>2</sub>, …, n<sub>k</sub> ways for each step, total ways = n<sub>1</sub> × n<sub>2</sub> × … × n<sub>k</sub>.<div class='example'>Portfolio split: 2 (Dom/For) × 4 (industries) × 3 (sizes) = 24 sub-portfolios</div>"},
+  {topic:"Probability", q:"Counting Rule 2: Factorial.", a:"<div class='formula'>n! = n × (n−1) × … × 2 × 1</div>Number of ways to arrange n distinct items.<div class='example'>3 analysts to 3 industries → 3! = 6 ways</div>"},
+  {topic:"Probability", q:"Counting Rule 3: Multinomial formula.", a:"Number of ways to label n objects into k groups of sizes n<sub>1</sub>, n<sub>2</sub>, …, n<sub>k</sub>:<div class='formula'>n! / (n<sub>1</sub>! × n<sub>2</sub>! × … × n<sub>k</sub>!)</div><div class='example'>18 funds into 5 risk categories of sizes 4,4,3,4,3 → 18! / (4!4!3!4!3!)</div>"},
+  {topic:"Probability", q:"Counting Rule 4: Combination (order does NOT matter).", a:"<div class='formula'>nCr = (n choose r) = n! / [(n − r)! × r!]</div>Selecting r objects from n where order doesn't matter.<div class='example'>5 price changes with 3 Ups: 5C3 = 5!/(2!3!) = 10 sequences</div>"},
+  {topic:"Probability", q:"Counting Rule 5: Permutation (order DOES matter).", a:"<div class='formula'>nPr = n! / (n − r)!</div>Number of ordered arrangements of r objects from n. <br>Example: arranging 3 stocks from a list of 5 in a ranking → 5P3 = 60."},
+
+  // ============== COMMON PROBABILITY DISTRIBUTIONS ==============
+  {topic:"Distributions", q:"Define probability distribution; compare discrete vs. continuous.", a:"A probability distribution specifies the probabilities of each possible outcome of a random variable.<ul><li><b>Discrete</b> — countable outcomes (possibly infinite). Use p(x) = P(X = x).</li><li><b>Continuous</b> — uncountable outcomes within a range. Use f(x) = probability density function (pdf); P(X = exact x) = 0.</li></ul>"},
+  {topic:"Distributions", q:"What are the two key properties of a probability function?", a:"<ol><li>0 ≤ p(x) ≤ 1 for all x</li><li>Σ p(x) = 1 (discrete) &nbsp; or &nbsp; ∫ f(x) dx = 1 (continuous)</li></ol>"},
+  {topic:"Distributions", q:"Define the cumulative distribution function (cdf).", a:"<div class='formula'>F(x) = P(X ≤ x)</div>Gives the probability that the random variable is less than or equal to x. F(x) is non-decreasing, ranges from 0 to 1, and equals the area under the pdf up to x."},
+  {topic:"Distributions", q:"Discrete uniform distribution: p(x) and example.", a:"All k outcomes equally likely:<div class='formula'>p(x) = 1/k</div><div class='example'>X ∈ {1,…,8}: p(x) = 1/8 = 0.125. P(X ≤ 7) = 7 × 0.125 = 0.875. P(4 ≤ X ≤ 6) = 3 × 0.125 = 0.375.</div>"},
+  {topic:"Distributions", q:"Continuous uniform distribution: pdf and cdf.", a:"<div class='formula'>f(x) = 1 / (b − a) for a ≤ x ≤ b, 0 otherwise</div><div class='formula'>F(x) = (x − a) / (b − a)</div><div class='example'>X ∈ [0,8]: f(x) = 1/8 = 0.125; F(3) = 3/8 = 0.375</div>"},
+  {topic:"Distributions", q:"Define a Bernoulli random variable.", a:"Outcome of a trial with two possible values (success = 1, failure = 0):<div class='formula'>p(1) = p, &nbsp; p(0) = 1 − p</div>Mean = p; Variance = p(1 − p)."},
+  {topic:"Distributions", q:"Binomial distribution: assumptions and formula.", a:"X ~ B(n, p) = number of successes in n Bernoulli trials.<br><b>Assumptions:</b> (1) p constant across trials; (2) trials are independent.<div class='formula'>P(X = x) = [n! / ((n−x)! × x!)] × p<sup>x</sup> × (1 − p)<sup>n−x</sup></div>"},
+  {topic:"Distributions", q:"Mean and variance of Bernoulli vs. Binomial.", a:"<table style='width:100%;border-collapse:collapse;'><tr><th></th><th>Mean</th><th>Variance</th></tr><tr><td>Bernoulli</td><td>p</td><td>p(1 − p)</td></tr><tr><td>Binomial</td><td>np</td><td>np(1 − p)</td></tr></table>"},
+  {topic:"Distributions", q:"Key properties of the normal distribution.", a:"<ol><li>Defined by 2 parameters: μ and σ². Notation X ~ N(μ, σ²)</li><li>Skewness = 0; Excess kurtosis = 0 (kurtosis = 3) → mean = median = mode</li><li>Linear combination of normals is also normally distributed</li><li>Symmetric around μ; bell-shaped; ranges from −∞ to +∞</li></ol>"},
+  {topic:"Distributions", q:"68–95–99 rule for normal distribution.", a:"<ul><li>μ ± 1σ contains ~68% of observations</li><li>μ ± 1.96σ contains 95%</li><li>μ ± 2.58σ contains 99%</li></ul>(Often quoted as 68–95–99.7 with ±3σ.)"},
+  {topic:"Distributions", q:"What is a multivariate normal distribution and what defines it?", a:"Joint distribution of n normally distributed random variables. Completely defined by:<ol><li>n means</li><li>n variances</li><li>n(n − 1)/2 unique pairwise correlations</li></ol>Correlation captures linear dependence between variables."},
+  {topic:"Distributions", q:"Formula: standardization of a normal random variable.", a:"<div class='formula'>z = (x − μ) / σ</div>Converts X ~ N(μ, σ²) → Z ~ N(0, 1) (standard normal).<div class='example'>x = 7.2%, μ = 4.7%, σ = 3% → z = (7.2 − 4.7)/3 = 0.833</div>"},
+  {topic:"Distributions", q:"What Excel functions handle the standard normal distribution?", a:"<ul><li><b>NORM.S.DIST(z, 1)</b> — z in, cumulative probability out</li><li><b>NORM.S.INV(p)</b> — probability in, z-value out</li></ul><div class='example'>P(z ≤ 0.24) = NORM.S.DIST(0.24,1) = 0.5984; 95th percentile = NORM.S.INV(0.95) = 1.6449</div>"},
+  {topic:"Distributions", q:"Properties of the Student's t-distribution.", a:"<ul><li>Defined by a single parameter: degrees of freedom (df = n − 1)</li><li>Symmetric, bell-shaped, but with fatter tails than the normal</li><li>As n increases, t approaches z (for n > 200, t ≈ z)</li><li>Used for hypothesis testing because it is more conservative and produces wider confidence intervals</li></ul>"},
+  {topic:"Distributions", q:"Difference between using z-statistic and t-statistic.", a:"<div class='formula'>z = (X̄ − μ) / (σ/√n)</div>Use when σ is known.<div class='formula'>t = (X̄ − μ) / (S/√n)</div>Use when σ is unknown and we estimate with sample S. Two estimates (X̄ and S) are used → fatter tails → t."},
+  {topic:"Distributions", q:"Properties of the chi-square (χ²) distribution.", a:"<ul><li>Distribution of the sum of squares of k independent standard normal variables</li><li>Bounded below by zero</li><li>Asymmetric (right-skewed); becomes more bell-shaped as df ↑</li><li>Each df gives its own distribution</li><li>Used for tests of variance and goodness-of-fit</li></ul>"},
+  {topic:"Distributions", q:"What is the F-distribution and when is it used?", a:"Ratio of two independent χ² variables, each divided by its df:<div class='formula'>F = (χ²<sub>1</sub>/df<sub>1</sub>) / (χ²<sub>2</sub>/df<sub>2</sub>) = S<sub>1</sub>²/S<sub>2</sub>²</div><ul><li>Larger value goes in the numerator</li><li>Used to test equality of two variances and overall regression significance</li></ul>"},
+  {topic:"Distributions", q:"Excel cdf functions for t, chi-square, and F distributions.", a:"<ul><li><b>T.DIST(t, df, 1)</b> / <b>T.INV(p, df)</b></li><li><b>CHISQ.DIST(χ², df, 1)</b> / <b>CHISQ.INV(p, df)</b></li><li><b>F.DIST(F, df<sub>1</sub>, df<sub>2</sub>, 1)</b> / <b>F.INV(p, df<sub>1</sub>, df<sub>2</sub>)</b></li></ul>The 1 indicates cumulative."},
+
+  // ============== SAMPLING AND ESTIMATION ==============
+  {topic:"Sampling", q:"Three desirable properties of a point estimator.", a:"<ol><li><b>Unbiasedness</b> — E[estimator] = parameter being estimated</li><li><b>Efficiency</b> — among unbiased estimators, the one with the smallest sampling variance</li><li><b>Consistency</b> — probability of being close to the true parameter increases as n increases</li></ol>SE = S/√n: as n ↑, SE ↓ → consistency."},
+  {topic:"Sampling", q:"Difference between a point estimate and a confidence interval.", a:"<ul><li><b>Point estimate</b> — a single number that estimates the parameter (e.g., X̄)</li><li><b>Confidence interval (CI)</b> — a range around the point estimate that, with probability (1 − α), contains the true parameter</li></ul>CI captures the uncertainty around the point estimate."},
+  {topic:"Sampling", q:"General structure of a confidence interval.", a:"<div class='formula'>CI = Point Estimate ± Reliability Factor × Standard Error</div>For population mean:<div class='formula'>X̄ ± z<sub>α/2</sub> × σ/√n &nbsp;(σ known)<br>X̄ ± t<sub>α/2</sub> × S/√n &nbsp;(σ unknown)</div>"},
+  {topic:"Sampling", q:"Common z reliability factors for two-sided CIs.", a:"<ul><li>90% CI → z = 1.645</li><li>95% CI → z = 1.96</li><li>99% CI → z = 2.58</li></ul>(From the standard normal table; α/2 in each tail.)"},
+  {topic:"Sampling", q:"Decision matrix: when to use z vs. t for a CI on the population mean.", a:"<table style='width:100%;border-collapse:collapse;'><tr><th></th><th>n &lt; 30</th><th>n ≥ 30</th></tr><tr><td>Normal, σ² known</td><td>z</td><td>z</td></tr><tr><td>Normal, σ² unknown</td><td>t</td><td>t or z</td></tr><tr><td>Non-normal, σ² known</td><td>N/A</td><td>z</td></tr><tr><td>Non-normal, σ² unknown</td><td>N/A</td><td>t or z</td></tr></table>In practice, use t when σ is unknown."},
+  {topic:"Sampling", q:"Formula: required sample size for a desired CI half-width E.", a:"<div class='formula'>n = (t × S / E)²</div>Width of CI = 2E. Larger n → narrower CI → more precision."},
+  {topic:"Sampling", q:"Define data snooping bias and how to mitigate it.", a:"Searching a data set for statistically significant patterns without theory (data mining). With α = 5% and 100 tests, you'd expect 5 false positives by chance.<br><b>Mitigation:</b> split data into <b>training / validation / test</b> sets and perform out-of-sample testing. If snooping is present, fit will collapse on the test set."},
+  {topic:"Sampling", q:"Define sample selection bias and survivorship bias.", a:"<ul><li><b>Sample selection bias</b> — choosing non-random samples or excluding observations/periods</li><li><b>Survivorship bias</b> — including only entities that survived (e.g., funds still operating); overstates historical performance</li></ul>Hedge fund indexes often suffer from this since reporting is voluntary."},
+  {topic:"Sampling", q:"Define look-ahead bias and time-period bias.", a:"<ul><li><b>Look-ahead bias</b> — using info that wasn't available on the observation date (e.g., using Dec 31 BV when it's not reported until February)</li><li><b>Time-period bias</b> — results specific to one period; short series are sample-dependent, long series may span regimes</li></ul>"},
+  {topic:"Sampling", q:"Probabilistic vs. practical interpretation of a 95% CI.", a:"<ul><li><b>Probabilistic:</b> in repeated sampling, 95% of such CIs will contain the true parameter</li><li><b>Practical:</b> we are 95% confident that this particular CI contains the parameter</li></ul>"},
+
+  // ============== HYPOTHESIS TESTING ==============
+  {topic:"Hypothesis", q:"Six steps of hypothesis testing.", a:"<ol><li>State the hypotheses (H<sub>0</sub> and H<sub>a</sub>)</li><li>Identify the appropriate test statistic</li><li>Specify the level of significance (α)</li><li>State the decision rule (critical values)</li><li>Collect data and calculate the test statistic</li><li>Make a decision (and an economic interpretation)</li></ol>"},
+  {topic:"Hypothesis", q:"How are H₀ and Hₐ defined? Which contains equality?", a:"<ul><li><b>H<sub>0</sub> (null)</b> — assumed true unless rejected; <b>always contains the equality sign</b> (=, ≤, or ≥)</li><li><b>H<sub>a</sub> (alternative)</b> — what we actually want to support by rejecting H<sub>0</sub></li></ul>Testing H<sub>0</sub> is always done at equality."},
+  {topic:"Hypothesis", q:"Compare one-tailed vs. two-tailed tests.", a:"<ul><li><b>Two-tailed:</b> H<sub>0</sub>: μ = μ<sub>0</sub> vs. H<sub>a</sub>: μ ≠ μ<sub>0</sub>. Reject if statistic falls in either tail. Splits α/2 in each tail.</li><li><b>One-tailed (right):</b> H<sub>0</sub>: μ ≤ μ<sub>0</sub> vs. H<sub>a</sub>: μ &gt; μ<sub>0</sub>. Full α in right tail.</li><li><b>One-tailed (left):</b> H<sub>0</sub>: μ ≥ μ<sub>0</sub> vs. H<sub>a</sub>: μ &lt; μ<sub>0</sub>. Full α in left tail.</li></ul>"},
+  {topic:"Hypothesis", q:"Define Type I error, Type II error, and power of a test.", a:"<table style='width:100%;border-collapse:collapse;'><tr><th></th><th>H<sub>0</sub> true</th><th>H<sub>0</sub> false</th></tr><tr><td>Fail to reject</td><td>Correct (1 − α)</td><td>Type II error (β)</td></tr><tr><td>Reject</td><td>Type I error (α)</td><td>Correct (1 − β) = power</td></tr></table>α = level of significance. As α ↓, β ↑. Only way to reduce both is to increase n."},
+  {topic:"Hypothesis", q:"Test statistic for a single mean: σ² known vs. σ² unknown.", a:"σ² known (z-test):<div class='formula'>z = (X̄ − μ<sub>0</sub>) / (σ/√n)</div>σ² unknown (t-test, df = n − 1):<div class='formula'>t = (X̄ − μ<sub>0</sub>) / (S/√n)</div>"},
+  {topic:"Hypothesis", q:"Decision rules for two-tailed and one-tailed tests.", a:"<ul><li><b>Two-tailed:</b> Reject H<sub>0</sub> if |test stat| > critical value (z<sub>α/2</sub> or t<sub>α/2</sub>)</li><li><b>Right-tailed:</b> Reject if test stat > +critical value</li><li><b>Left-tailed:</b> Reject if test stat &lt; −critical value</li></ul>"},
+  {topic:"Hypothesis", q:"Common z critical values for hypothesis tests.", a:"<table style='width:100%;border-collapse:collapse;'><tr><th>α</th><th>Two-tailed</th><th>One-tailed</th></tr><tr><td>1%</td><td>±2.576</td><td>±2.326</td></tr><tr><td>5%</td><td>±1.96</td><td>±1.645</td></tr><tr><td>10%</td><td>±1.645</td><td>±1.282</td></tr></table>"},
+  {topic:"Hypothesis", q:"Relationship between a confidence interval and a hypothesis test.", a:"For a (1 − α) two-sided CI built around X̄: if the hypothesized μ<sub>0</sub> falls inside the CI, do <b>not</b> reject H<sub>0</sub>; if it falls outside, reject H<sub>0</sub>.<div class='formula'>CI: X̄ ± t × S/√n</div>CIs and two-sided tests are mathematically equivalent at the same α."},
+  {topic:"Hypothesis", q:"Define the p-value and how to interpret it.", a:"The smallest level of significance at which H<sub>0</sub> can be rejected.<br><b>Decision rule:</b> if p-value &lt; α → reject H<sub>0</sub>.<ul><li>One-sided: area in the appropriate tail beyond the test statistic</li><li>Two-sided: 2 × area in tail beyond |test stat|</li></ul>"},
+  {topic:"Hypothesis", q:"Calculating p-values in Excel.", a:"<ul><li>One-sided z: 1 − NORM.S.DIST(+z, 1) or NORM.S.DIST(−z, 1)</li><li>Two-sided z: 2 × [1 − NORM.S.DIST(+z, 1)]</li><li>One-sided t: 1 − T.DIST(+t, df, 1)</li><li>Two-sided t: 2 × [1 − T.DIST(+t, df, 1)]</li></ul>"},
+  {topic:"Hypothesis", q:"What is statistical vs. economic significance?", a:"<ul><li><b>Statistically significant</b> — the result is unlikely under H<sub>0</sub> (e.g., p &lt; α)</li><li><b>Economically significant</b> — the magnitude of the effect is large enough to matter after transaction costs, taxes, and risk</li></ul>A result can be statistically significant but economically meaningless (especially with very large n)."},
+  {topic:"Hypothesis", q:"What is the multiple testing problem and the false discovery rate (FDR)?", a:"With m tests at significance level α, expected false positives = m × α.<br><b>FDR</b> = expected proportion of false discoveries (false positives) among all rejections.<br>Need to adjust p-values (e.g., Benjamini–Hochberg procedure) to control FDR when running many tests."},
+  {topic:"Hypothesis", q:"Benjamini–Hochberg (BH) procedure: how does it adjust for multiple testing?", a:"<ol><li>Rank all m p-values from low to high</li><li>Starting at k = 1, check whether p<sub>(k)</sub> ≤ α × (rank/m)</li><li>If yes, k = k + 1 and repeat; if no, stop</li><li>The last k where the inequality held is the adjusted number of FPs to allow</li></ol>This controls the false discovery rate."},
+  {topic:"Hypothesis", q:"Test for difference between two means (independent samples, equal variances).", a:"Assume S<sub>1</sub>² = S<sub>2</sub>² and use a pooled variance:<div class='formula'>S<sub>p</sub>² = [(n<sub>1</sub>−1)S<sub>1</sub>² + (n<sub>2</sub>−1)S<sub>2</sub>²] / (n<sub>1</sub> + n<sub>2</sub> − 2)</div><div class='formula'>t = [(X̄<sub>1</sub> − X̄<sub>2</sub>) − (μ<sub>1</sub> − μ<sub>2</sub>)] / √(S<sub>p</sub>²/n<sub>1</sub> + S<sub>p</sub>²/n<sub>2</sub>)</div>df = n<sub>1</sub> + n<sub>2</sub> − 2."},
+  {topic:"Hypothesis", q:"Test for the mean difference between paired observations (dependent samples).", a:"Compute d<sub>i</sub> = X<sub>A,i</sub> − X<sub>B,i</sub>. Then:<div class='formula'>d̄ = Σd<sub>i</sub> / n &nbsp;&nbsp; SE<sub>d̄</sub> = S<sub>d</sub>/√n</div><div class='formula'>t = (d̄ − μ<sub>d0</sub>) / (S<sub>d</sub>/√n), &nbsp; df = n − 1</div>Requires equal sample sizes (paired) and approximately normal differences."},
+  {topic:"Hypothesis", q:"Independent-samples vs. paired-samples test: what's the difference?", a:"<ul><li><b>Independent samples</b> — two unrelated groups; test if μ<sub>1</sub> = μ<sub>2</sub>; uses pooled SE; df = n<sub>1</sub>+n<sub>2</sub>−2</li><li><b>Paired (dependent) samples</b> — observations are matched; test the mean of the differences d<sub>i</sub>; df = n − 1</li></ul>Pairing reduces variance by removing between-subject differences."},
+  {topic:"Hypothesis", q:"Test of a single variance: test statistic and distribution.", a:"<div class='formula'>χ² = (n − 1) × S² / σ<sub>0</sub>², &nbsp; df = n − 1</div>Requires the population to be normally distributed (chi-square tests are sensitive to violations).<br>Distribution is asymmetric → critical values are not symmetric (need both upper and lower for two-sided tests)."},
+  {topic:"Hypothesis", q:"Test for equality of two variances: test statistic.", a:"<div class='formula'>F = S<sub>1</sub>² / S<sub>2</sub>² &nbsp; with the larger sample variance in the numerator</div>df<sub>1</sub> = n<sub>1</sub> − 1, df<sub>2</sub> = n<sub>2</sub> − 1.<br>F-distribution is right-skewed and not symmetric → two-sided tests need two critical values (upper and lower)."},
+  {topic:"Hypothesis", q:"Hypotheses for a two-sided test of equal variances using F.", a:"H<sub>0</sub>: σ<sub>1</sub>² = σ<sub>2</sub>² (or σ<sub>1</sub>²/σ<sub>2</sub>² = 1)<br>H<sub>a</sub>: σ<sub>1</sub>² ≠ σ<sub>2</sub>² (or σ<sub>1</sub>²/σ<sub>2</sub>² ≠ 1)<br>Reject if F is too large (above upper critical) or too small (below lower critical). Use F.INV(p, df<sub>1</sub>, df<sub>2</sub>) for both critical values."},
+  {topic:"Hypothesis", q:"Why do t-tests produce wider confidence intervals than z-tests?", a:"The t-distribution has fatter tails than the standard normal because S (sample SD) is itself an estimate, adding extra uncertainty. Wider tails → larger critical values → wider CIs. As n → ∞, the t-distribution converges to z and the CIs become equivalent."},
+
+  // ============== EXTRA / SYNTHESIS CARDS ==============
+  {topic:"TVM", q:"Quick check: convert 8% APR with monthly compounding to EAR.", a:"<div class='formula'>EAR = (1 + 0.08/12)<sup>12</sup> − 1 ≈ 8.30%</div>Compounding more often than the quoted period raises the effective rate."},
+  {topic:"TVM", q:"PV of an ordinary annuity vs. annuity due.", a:"<div class='formula'>PV<sub>due</sub> = PV<sub>ord</sub> × (1 + r)</div>Same relationship as for FV. Annuity due has cash flows one period earlier, so each is discounted one less period."},
+  {topic:"TVM", q:"What does a CFA calculator's CF/NPV worksheet do?", a:"Solves for PV of a series of unequal cash flows. Enter CF<sub>0</sub>, CF<sub>1</sub>, … CF<sub>k</sub> with optional frequencies, set I/Y to the discount rate, then NPV CPT.<br>Used for valuation, project NPV, and PV of irregular cash flow streams."},
+  {topic:"Data", q:"What is a Pareto chart?", a:"A bar chart with categories sorted in descending order of frequency, plus a cumulative percentage line. Helps identify the 'vital few' categories that account for most of the effect (Pareto principle / 80–20 rule)."},
+  {topic:"Data", q:"What is a stacked vs. grouped bar chart?", a:"<ul><li><b>Stacked</b> — bars stacked on top of each other showing component contributions to a total (% or absolute)</li><li><b>Grouped (clustered)</b> — bars side by side per category, each group has multiple bars representing different variables</li></ul>Both display 2 variables of categorical data."},
+  {topic:"Data", q:"Why is the variance measured in squared units?", a:"Variance averages the <b>squared</b> deviations from the mean. Squaring removes signs and amplifies large deviations. Standard deviation = √variance returns to the original units."},
+  {topic:"Probability", q:"Bayes' rule (often used after total probability).", a:"<div class='formula'>P(B | A) = P(A | B) × P(B) / P(A)</div>Often combined with the total probability rule:<div class='formula'>P(A) = P(A | B)P(B) + P(A | B<sup>c</sup>)P(B<sup>c</sup>)</div>Used to update probabilities given new information."},
+  {topic:"Probability", q:"What is a tree diagram in probability?", a:"A visual aid for sequential events. Each branch is labeled with a conditional or marginal probability. Multiplying along a path gives the joint probability of that sequence; summing across paths that reach an outcome gives its total probability.<div class='example'>Year 1 winner → Year 2 winner branches with P(B|A) etc.</div>"},
+  {topic:"Distributions", q:"What is the lognormal distribution and where is it used?", a:"X is lognormal if ln(X) is normally distributed. Skewed right and bounded below by zero — useful for asset prices (which can't go negative). The Black-Scholes-Merton model assumes prices are lognormal even though returns are modeled as normal."},
+  {topic:"Distributions", q:"Central Limit Theorem (CLT).", a:"For a large number of independent random variables with finite variance, the distribution of their sum (or sample mean) is approximately normal regardless of the population distribution.<br>Rule of thumb: n ≥ 30 is large enough for CLT to apply.<div class='formula'>X̄ ~ approximately N(μ, σ²/n)</div>"},
+  {topic:"Distributions", q:"Why use a t-distribution rather than z when σ is unknown?", a:"With small n, the sample standard deviation S poorly estimates σ — variability in S makes the test statistic more dispersed. The t-distribution accounts for this with fatter tails. As n grows, S → σ and t → z."},
+  {topic:"Sampling", q:"Practical recipe for choosing the right test statistic.", a:"<ol><li>Is σ known? → z; unknown → t (default in practice)</li><li>Is the population approximately normal? If not, you need n ≥ 30 (CLT)</li><li>Single mean → use z or t against μ<sub>0</sub></li><li>Two means, independent → pooled-variance t</li><li>Two means, paired → t on differences</li><li>Single variance → χ²; equality of two variances → F</li></ol>"},
+  {topic:"Hypothesis", q:"Why does increasing n decrease both Type I and Type II error risk?", a:"Larger n shrinks the standard error S/√n, so the sampling distribution of X̄ becomes tighter around μ. With less overlap between H<sub>0</sub> and H<sub>a</sub> distributions, you can keep α fixed while reducing β (and vice versa)."},
+  {topic:"Hypothesis", q:"Power of a test: definition and how to increase it.", a:"<div class='formula'>Power = 1 − β = P(reject H<sub>0</sub> | H<sub>0</sub> false)</div>Increase power by:<ul><li>Increasing n</li><li>Increasing α (less conservative)</li><li>Reducing variability (better measurement)</li><li>Choosing one-sided test if directional</li><li>Increasing the true effect size (not under your control)</li></ul>"},
+  {topic:"Hypothesis", q:"Step-by-step example: test H₀: μ = 6% with X̄ = 7%, S = 4%, n = 25.", a:"<ol><li>H<sub>0</sub>: μ = 6%, H<sub>a</sub>: μ ≠ 6% (two-tailed)</li><li>σ unknown → t-test, df = 24</li><li>α = 5% → t<sub>crit</sub> ≈ ±2.064</li><li>t = (0.07 − 0.06) / (0.04/√25) = 0.01/0.008 = 1.25</li><li>|1.25| &lt; 2.064 → fail to reject H<sub>0</sub></li><li>p-value ≈ 2 × [1 − T.DIST(1.25, 24, 1)] ≈ 0.22</li></ol>"},
+  {topic:"TVM", q:"How to handle a delayed annuity (cash flows starting in the future).", a:"<ol><li>Use the annuity formula to find PV one period before the first payment (e.g., PV<sub>9</sub> for an annuity starting at t = 10)</li><li>Discount that lump sum back to t = 0 using (1 + r)<sup>−9</sup></li></ol><div class='example'>$1M for 30 yrs starting t=10, r=5%: PV<sub>9</sub> = annuity formula at 5% over 30 yrs = $15,372,451; PV<sub>0</sub> = 15,372,451 / 1.05<sup>9</sup> = $9,909,219</div>"},
+  {topic:"Data", q:"How does skewness affect the relationship among mean, median, mode?", a:"<ul><li><b>Symmetric:</b> mean = median = mode</li><li><b>Right-skewed (positive):</b> mean &gt; median &gt; mode (mean pulled right by large values)</li><li><b>Left-skewed (negative):</b> mean &lt; median &lt; mode (mean pulled left by small values)</li></ul>"},
+  {topic:"Probability", q:"Expected value of a discrete random variable.", a:"<div class='formula'>E(X) = Σ x<sub>i</sub> × P(x<sub>i</sub>)</div>Probability-weighted average of all possible outcomes — also called the mean of the distribution. Linearity: E(aX + bY) = aE(X) + bE(Y)."},
+  {topic:"Probability", q:"Variance and SD of a discrete random variable.", a:"<div class='formula'>Var(X) = E[(X − E(X))²] = Σ P(x<sub>i</sub>) × (x<sub>i</sub> − E(X))²</div><div class='formula'>SD(X) = √Var(X)</div>For two random variables: Var(aX + bY) = a²Var(X) + b²Var(Y) + 2ab·Cov(X,Y)."},
+  {topic:"Distributions", q:"Standard error of the sample mean.", a:"<div class='formula'>SE = σ / √n &nbsp; (σ known)<br>SE = S / √n &nbsp; (σ unknown)</div>Measures the precision of X̄ as an estimate of μ. Larger n → smaller SE → tighter sampling distribution."},
+  {topic:"Sampling", q:"Why might you want a one-sided CI instead of a two-sided one?", a:"When you only care about the bound in one direction. Examples: regulatory minimum capital (only care about lower bound), maximum acceptable loss (only care about upper). One-sided CIs put the entire α in one tail and provide a tighter bound on the side of interest."},
+  {topic:"Hypothesis", q:"What does it mean if a p-value is exactly equal to α?", a:"You're at the rejection boundary. By convention, reject H<sub>0</sub> if p-value &lt; α (strict). If p = α exactly, the result is on the borderline; you should typically not reject and consider gathering more data. Reporting the exact p-value lets readers decide based on their own α."},
+  {topic:"Hypothesis", q:"When are confidence intervals NOT equivalent to a hypothesis test?", a:"They're equivalent for two-sided tests at the same α. They are <b>not</b> directly equivalent for:<ul><li>One-sided tests (need a one-sided CI)</li><li>Tests with different point estimators or pivot quantities (e.g., variance tests use χ², which produces asymmetric CIs)</li></ul>"},
+  {topic:"Probability", q:"Property: P(A) + P(A^c) = 1.", a:"For any event A, the probability of A and its complement sum to 1: P(A) = 1 − P(A<sup>c</sup>). Useful for computing 'at least one' probabilities by complementing 'none'."},
+  {topic:"Distributions", q:"How do you compute P(a ≤ X ≤ b) for a normal random variable?", a:"<ol><li>Standardize the bounds: z<sub>a</sub> = (a − μ)/σ, z<sub>b</sub> = (b − μ)/σ</li><li>P(a ≤ X ≤ b) = N(z<sub>b</sub>) − N(z<sub>a</sub>)</li></ol>Where N(·) is the standard normal cdf, computed via NORM.S.DIST in Excel or a z-table."},
+];
+
+let currentIndex = 0;
+let activeTopic = "All";
+let filtered = [...cards];
+let knownSet = new Set();
+let reviewSet = new Set();
+
+const TOPICS = ["All", "TVM", "Data", "Probability", "Distributions", "Sampling", "Hypothesis"];
+
+function loadState() {
+  try {
+    const k = JSON.parse(localStorage.getItem("qm_known") || "[]");
+    const r = JSON.parse(localStorage.getItem("qm_review") || "[]");
+    knownSet = new Set(k);
+    reviewSet = new Set(r);
+    activeTopic = localStorage.getItem("qm_topic") || "All";
+    currentIndex = parseInt(localStorage.getItem("qm_index") || "0");
+  } catch(e) {}
+}
+function saveState() {
+  localStorage.setItem("qm_known", JSON.stringify([...knownSet]));
+  localStorage.setItem("qm_review", JSON.stringify([...reviewSet]));
+  localStorage.setItem("qm_topic", activeTopic);
+  localStorage.setItem("qm_index", currentIndex);
+}
+
+function buildFilters() {
+  const container = document.getElementById("filters");
+  container.innerHTML = "";
+  TOPICS.forEach(t => {
+    const btn = document.createElement("button");
+    btn.className = "filter-btn" + (t === activeTopic ? " active" : "");
+    const count = t === "All" ? cards.length : cards.filter(c => c.topic === t).length;
+    btn.textContent = `${t} (${count})`;
+    btn.onclick = () => setTopic(t);
+    container.appendChild(btn);
+  });
+}
+
+function setTopic(t) {
+  activeTopic = t;
+  filtered = (t === "All") ? [...cards] : cards.filter(c => c.topic === t);
+  currentIndex = 0;
+  buildFilters();
+  render();
+  saveState();
+}
+
+function render() {
+  if (filtered.length === 0) {
+    document.getElementById("frontContent").innerHTML = "<p>No cards in this category.</p>";
+    return;
+  }
+  if (currentIndex >= filtered.length) currentIndex = 0;
+  if (currentIndex < 0) currentIndex = filtered.length - 1;
+
+  const card = filtered[currentIndex];
+  document.getElementById("frontContent").innerHTML = `<div class="q">${card.q}</div>`;
+  document.getElementById("backContent").innerHTML = card.a;
+  document.getElementById("topicTag").textContent = card.topic;
+  document.getElementById("topicTagBack").textContent = card.topic;
+
+  // unflip if previously flipped
+  document.getElementById("flashcard").classList.remove("flipped");
+
+  // Update stats
+  document.getElementById("totalCards").textContent = filtered.length;
+  document.getElementById("currentCard").textContent = currentIndex + 1;
+  document.getElementById("knownCount").textContent = knownSet.size;
+  document.getElementById("reviewCount").textContent = reviewSet.size;
+  document.getElementById("progressText").textContent = `${currentIndex + 1} / ${filtered.length}`;
+  document.getElementById("progressFill").style.width = `${((currentIndex + 1) / filtered.length) * 100}%`;
+}
+
+function flipCard() { document.getElementById("flashcard").classList.toggle("flipped"); }
+function nextCard() {
+  currentIndex = (currentIndex + 1) % filtered.length;
+  render();
+  saveState();
+}
+function prevCard() {
+  currentIndex = (currentIndex - 1 + filtered.length) % filtered.length;
+  render();
+  saveState();
+}
+function markKnown() {
+  const cardKey = filtered[currentIndex].q;
+  knownSet.add(cardKey);
+  reviewSet.delete(cardKey);
+  saveState();
+  nextCard();
+}
+function markReview() {
+  const cardKey = filtered[currentIndex].q;
+  reviewSet.add(cardKey);
+  knownSet.delete(cardKey);
+  saveState();
+  nextCard();
+}
+function shuffleCards() {
+  for (let i = filtered.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [filtered[i], filtered[j]] = [filtered[j], filtered[i]];
+  }
+  currentIndex = 0;
+  render();
+}
+function resetProgress() {
+  if (!confirm("Reset all progress (known and review marks)?")) return;
+  knownSet.clear();
+  reviewSet.clear();
+  saveState();
+  render();
+}
+
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  switch (e.key) {
+    case "ArrowRight": nextCard(); break;
+    case "ArrowLeft": prevCard(); break;
+    case " ": e.preventDefault(); flipCard(); break;
+    case "k": case "K": markKnown(); break;
+    case "r": case "R": markReview(); break;
+    case "s": case "S": shuffleCards(); break;
+  }
+});
+
+loadState();
+buildFilters();
+filtered = (activeTopic === "All") ? [...cards] : cards.filter(c => c.topic === activeTopic);
+render();
+</script>
+</body>
+</html>
